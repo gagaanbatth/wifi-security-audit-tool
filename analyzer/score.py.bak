@@ -1,0 +1,47 @@
+
+def calculate_risk(network):
+    security = network.get("security", "Unknown").upper()
+
+    # Start with a score of zero risk
+    risk = 0
+    reasons = []
+
+    if security in ("OPEN", "--", ""):
+        risk += 70
+        reasons.append("Network has no detected Wi-Fi encryption")
+
+    elif "WEP" in security:
+        risk += 80
+        reasons.append("WEP is obsolete and insecure")
+
+    elif security == "WPA":
+        risk += 50
+        reasons.append("Legacy WPA security detected")
+
+    elif "WPA2" in security:
+        risk += 15
+        reasons.append("Confirm strong password and secure router settings")
+
+    elif "WPA3" in security:
+        risk += 5
+        reasons.append("Review password and router configuration")
+
+    else:
+        risk += 40
+        reasons.append("Security type is unknown or unverified")
+
+    # Keep the score within 0–100
+    risk = min(risk, 100)
+
+    if risk >= 60:
+        level = "HIGH"
+    elif risk >= 30:
+        level = "MEDIUM"
+    else:
+        level = "LOW"
+
+    return {
+        "risk_score": risk,
+        "risk_level": level,
+        "reasons": reasons
+    }

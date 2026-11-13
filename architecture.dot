@@ -1,0 +1,39 @@
+digraph Architecture {
+    rankdir=TB;
+    graph [label="Wi-Fi Security Audit Tool - Architecture",
+           labelloc=t, fontsize=20, pad=0.3, nodesep=0.4, ranksep=0.6];
+    node [shape=box, style="rounded,filled",
+          fillcolor=lightblue, color=steelblue,
+          fontname="Arial", fontsize=10];
+    edge [fontname="Arial", fontsize=9, color=gray40];
+
+    User [shape=ellipse, fillcolor=lightyellow];
+    CLI [label="Command Line Application"];
+    WEB [label="Flask Web Dashboard"];
+    INPUT [label="Network Data Input"];
+    SCAN [label="Wi-Fi Scanner"];
+    ANALYZE [label="Security Analyzer"];
+    SCORE [label="Risk Scoring Engine"];
+    DB [shape=cylinder, fillcolor=lightyellow, label="SQLite Database"];
+    HISTORY [label="Audit History"];
+    PDF [label="PDF Report Generator"];
+    CSV [label="CSV Report Generator"];
+    OUTPUT [label="Report Downloads", fillcolor=lightgreen];
+
+    User -> CLI;
+    User -> WEB;
+    CLI -> INPUT;
+    WEB -> INPUT;
+    INPUT -> SCAN;
+    INPUT -> ANALYZE;
+    INPUT -> SCORE;
+    SCAN -> ANALYZE;
+    ANALYZE -> DB;
+    SCORE -> DB;
+    DB -> HISTORY;
+    DB -> PDF;
+    DB -> CSV;
+    HISTORY -> WEB;
+    PDF -> OUTPUT;
+    CSV -> OUTPUT;
+}

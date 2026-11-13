@@ -1,0 +1,28 @@
+
+[
+  {
+    "ssid": "College_Guest",
+    "security": "WPA2",
+    "signal": 78,
+    "channel": 6
+  },
+  {
+    "ssid": "Old_Router",
+    "security": "WEP",
+    "signal": 45,
+    "channel": 11
+  },
+  {
+    "ssid": "Open_WiFi",
+    "security": "Open",
+    "signal": 62,
+    "channel": 1
+  },
+  {
+    "ssid": "Modern_Network",
+    "security": "WPA3",
+    "signal": 90,
+    "channel": 36
+  }
+]
+

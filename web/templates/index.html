@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wi-Fi Security Audit Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px;
+            background: #0b1120;
+            color: #e5e7eb;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        header {
+            margin-bottom: 28px;
+        }
+
+        header h1 {
+            color: #67e8f9;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: #9ca3af;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .card, .panel {
+            background: #151f32;
+            border: 1px solid #29364d;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .card p {
+            color: #9ca3af;
+            margin: 0 0 12px;
+        }
+
+        .card h2 {
+            font-size: 30px;
+            margin: 0;
+        }
+
+        .low {
+            color: #4ade80;
+        }
+
+        .medium {
+            color: #facc15;
+        }
+
+        .high {
+            color: #fb7185;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .panel h2 {
+            margin-top: 0;
+            font-size: 19px;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 360px;
+            height: 280px;
+            margin: auto;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 22px 0;
+        }
+
+        button {
+            padding: 12px 16px;
+            border: none;
+            border-radius: 7px;
+            background: #0891b2;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0e7490;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .secondary {
+            background: #334155;
+        }
+
+        .secondary:hover {
+            background: #475569;
+        }
+
+        #action-message, #error-message {
+            color: #67e8f9;
+            overflow-wrap: anywhere;
+        }
+
+        #error-message {
+            color: #fb7185;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 13px 12px;
+            text-align: left;
+            border-bottom: 1px solid #29364d;
+        }
+
+        th {
+            color: #67e8f9;
+        }
+
+        .empty-cell {
+            color: #9ca3af;
+            text-align: center;
+        }
+
+        footer {
+            color: #64748b;
+            text-align: center;
+            margin-top: 30px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 750px) {
+            body {
+                padding: 14px;
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <header>
+        <h1>🛡️ Wi-Fi Security Audit Tool</h1>
+        <p>Monitor wireless network security and review audit results.</p>
+        <p>Local dashboard · Authorized security assessments only</p>
+    </header>
+
+    <section class="cards">
+        <div class="card">
+            <p>Total Audits</p>
+            <h2 id="total-count">--</h2>
+        </div>
+
+        <div class="card">
+            <p>Low Risk</p>
+            <h2 id="low-count" class="low">--</h2>
+        </div>
+
+        <div class="card">
+            <p>Medium Risk</p>
+            <h2 id="medium-count" class="medium">--</h2>
+        </div>
+
+        <div class="card">
+            <p>High Risk</p>
+            <h2 id="high-count" class="high">--</h2>
+        </div>
+    </section>
+
+    <section class="content-grid">
+        <div class="panel">
+            <h2>Risk Distribution</h2>
+            <div class="chart-container">
+                <canvas id="riskChart"></canvas>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Audit Controls</h2>
+            <p>Run the built-in sample audit or export your audit report.</p>
+
+            <div class="actions">
+                <button id="sample-button" onclick="runSampleAudit()">
+                    Run Sample Audit
+                </button>
+
+                <button onclick="generateReport('pdf')">
+                    Download PDF
+                </button>
+
+                <button class="secondary" onclick="generateReport('csv')">
+                    Download CSV
+                </button>
+
+                <button class="secondary" onclick="loadDashboard()">
+                    Refresh Dashboard
+                </button>
+            </div>
+
+            <p id="action-message" role="status"></p>
+            <p id="error-message" role="alert"></p>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Audit History</h2>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Network</th>
+                        <th>Security</th>
+                        <th>Risk Score</th>
+                        <th>Risk Level</th>
+                        <th>Findings</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody id="audit-table">
+                    <tr>
+                        <td colspan="6" class="empty-cell">
+                            Loading audit records...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <footer>
+        Wi-Fi Security Audit Tool · Local dashboard
+    </footer>
+</div>
+
+<script>
+    let riskChart = null;
+
+    function getValue(record, keys, fallback = "N/A") {
+        for (const key of keys) {
+            if (record && record[key] !== undefined &&
+                record[key] !== null && record[key] !== "") {
+                return record[key];
+            }
+        }
+        return fallback;
+    }
+
+    function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, function (character) {
+            const replacements = {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            };
+            return replacements[character];
+        });
+    }
+
+    function normalizeRisk(value) {
+        const risk = String(value ?? "").toLowerCase();
+
+        if (risk.includes("high")) return "High";
+        if (risk.includes("medium") || risk.includes("moderate")) {
+            return "Medium";
+        }
+        if (risk.includes("low")) return "Low";
+
+        return "Unknown";
+    }
+
+    function getAuditArray(data) {
+        if (Array.isArray(data)) return data;
+        if (Array.isArray(data.audits)) return data.audits;
+        if (Array.isArray(data.records)) return data.records;
+        if (Array.isArray(data.results)) return data.results;
+        if (Array.isArray(data.history)) return data.history;
+        if (Array.isArray(data.audit_results)) return data.audit_results;
+        return [];
+    }
+
+    function updateChart(low, medium, high, unknown) {
+        const canvas = document.getElementById("riskChart");
+
+        if (typeof Chart === "undefined") {
+            document.getElementById("error-message").textContent =
+                "Chart library could not load. Check your internet connection.";
+            return;
+        }
+
+        if (riskChart) {
+            riskChart.destroy();
+        }
+
+        riskChart = new Chart(canvas, {
+            type: "doughnut",
+            data: {
+                labels: ["Low Risk", "Medium Risk", "High Risk", "Unknown"],
+                datasets: [{
+                    data: [low, medium, high, unknown],
+                    backgroundColor: ["#4ade80", "#facc15", "#fb7185", "#64748b"],
+                    borderColor: "#151f32",
+                    borderWidth: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: "bottom",
+                        labels: { color: "#e5e7eb", padding: 18 }
+                    }
+                }
+            }
+        });
+    }
+
+    async function loadDashboard() {
+        const errorBox = document.getElementById("error-message");
+        const table = document.getElementById("audit-table");
+
+        errorBox.textContent = "";
+
+        try {
+            const response = await fetch("/api/audits", {
+                cache: "no-store"
+            });
+
+            if (!response.ok) {
+                throw new Error("Audit API returned HTTP " + response.status);
+            }
+
+            const data = await response.json();
+            const audits = getAuditArray(data);
+            const summary = data.summary || data.stats || data;
+
+            let low = 0;
+            let medium = 0;
+            let high = 0;
+            let unknown = 0;
+
+            audits.forEach(function (audit) {
+                const risk = normalizeRisk(getValue(
+                    audit, ["risk_level", "risk", "level", "severity"], ""
+                ));
+
+                if (risk === "Low") low++;
+                else if (risk === "Medium") medium++;
+                else if (risk === "High") high++;
+                else unknown++;
+            });
+
+            low = Number(summary.low ?? summary.low_risk ?? low);
+            medium = Number(summary.medium ?? summary.medium_risk ?? medium);
+            high = Number(summary.high ?? summary.high_risk ?? high);
+
+            const total = Number(
+                summary.total ?? summary.total_audits ?? summary.count ??
+                audits.length
+            );
+
+            document.getElementById("total-count").textContent = total;
+            document.getElementById("low-count").textContent = low;
+            document.getElementById("medium-count").textContent = medium;
+            document.getElementById("high-count").textContent = high;
+
+            updateChart(low, medium, high, unknown);
+
+            if (audits.length === 0) {
+                table.innerHTML =
+                    '<tr><td colspan="6" class="empty-cell">' +
+                    'No audit records were returned by the API.</td></tr>';
+                return;
+            }
+
+            table.innerHTML = audits.map(function (audit) {
+                const network = getValue(
+                    audit, ["ssid", "network_name", "network", "name"]
+                );
+
+                const security = getValue(
+                    audit, ["security", "encryption", "security_type", "auth"]
+                );
+
+                const score = getValue(
+                    audit, ["risk_score", "score", "security_score"]
+                );
+
+                const risk = normalizeRisk(getValue(
+                    audit, ["risk_level", "risk", "level", "severity"], ""
+                ));
+
+                const findings = getValue(
+                    audit, ["findings", "issues", "recommendations", "message"],
+                    "—"
+                );
+
+                const date = getValue(
+                    audit, ["timestamp", "created_at", "date", "audit_date"]
+                );
+
+                const riskClass = risk.toLowerCase();
+
+                return `<tr>
+                    <td>${escapeHTML(network)}</td>
+                    <td>${escapeHTML(security)}</td>
+                    <td>${escapeHTML(score)}</td>
+                    <td class="${riskClass}">${escapeHTML(risk)}</td>
+                    <td>${escapeHTML(Array.isArray(findings)
+                        ? findings.join(", ") : findings)}</td>
+                    <td>${escapeHTML(date)}</td>
+                </tr>`;
+            }).join("");
+
+        } catch (error) {
+            errorBox.textContent =
+                "Could not load dashboard data: " + error.message;
+
+            table.innerHTML =
+                '<tr><td colspan="6" class="empty-cell">' +
+                'Could not load audit history. Check the Flask terminal.</td></tr>';
+        }
+    }
+
+    async function runSampleAudit() {
+        const message = document.getElementById("action-message");
+        const button = document.getElementById("sample-button");
+
+        message.textContent = "Running sample audit...";
+        button.disabled = true;
+
+        try {
+            const response = await fetch("/api/audit-samples", {
+                method: "POST"
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || "Sample audit failed.");
+            }
+
+            message.textContent = result.message || "Sample audit completed.";
+            await loadDashboard();
+
+        } catch (error) {
+            message.textContent = "Error: " + error.message;
+        } finally {
+            button.disabled = false;
+        }
+    }
+
+    async function generateReport(type) {
+        const message = document.getElementById("action-message");
+        message.textContent =
+            "Generating " + type.toUpperCase() + " report...";
+
+        try {
+            const response = await fetch("/api/report/" + type, {
+                method: "POST"
+            });
+
+            if (!response.ok) {
+                let details = "Report generation failed.";
+
+                try {
+                    const result = await response.json();
+                    details = result.message || details;
+                } catch (_) {}
+
+                throw new Error(details);
+            }
+
+            const blob = await response.blob();
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+
+            link.href = url;
+            link.download = type === "pdf"
+                ? "wifi_audit_report.pdf"
+                : "wifi_audit_report.csv";
+
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            setTimeout(function () {
+                URL.revokeObjectURL(url);
+            }, 1000);
+
+            message.textContent =
+                type.toUpperCase() + " report downloaded successfully.";
+
+        } catch (error) {
+            message.textContent = "Error: " + error.message;
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", loadDashboard);
+</script>
+</body>
+</html>

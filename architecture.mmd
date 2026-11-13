@@ -1,0 +1,24 @@
+
+flowchart TD
+    U[User] --> CLI[Command Line Application]
+    U --> WEB[Flask Web Dashboard]
+
+    CLI --> INPUT[Network Data Input]
+    WEB --> INPUT
+
+    INPUT --> SCAN[Wi-Fi Scanner]
+    INPUT --> ANALYZE[Security Analyzer]
+    INPUT --> SCORE[Risk Scoring Engine]
+
+    SCAN --> ANALYZE
+    ANALYZE --> DB[(SQLite Database)]
+    SCORE --> DB
+
+    DB --> HISTORY[Audit History]
+    DB --> PDF[PDF Report Generator]
+    DB --> CSV[CSV Report Generator]
+
+    HISTORY --> WEB
+    PDF --> OUTPUT[Report Downloads]
+    CSV --> OUTPUT
+

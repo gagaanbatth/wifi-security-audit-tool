@@ -1,0 +1,19 @@
+
+flowchart TD
+    A([Start]) --> B[Launch Wi-Fi Security Audit Tool]
+    B --> C{Choose an option}
+    C -->|Live Scan| D[Check wireless interface]
+    D --> E[Scan nearby Wi-Fi networks]
+    C -->|Sample Audit| F[Load sample network data]
+    E --> G[Analyze network security]
+    F --> G
+    G --> H[Calculate risk score]
+    H --> I[Save audit results to SQLite]
+    I --> J{Choose report option}
+    J -->|PDF| K[Generate PDF report]
+    J -->|CSV| L[Generate CSV report]
+    J -->|History| M[Display audit history]
+    K --> N([Finish])
+    L --> N
+    M --> N
+

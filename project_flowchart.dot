@@ -1,0 +1,37 @@
+digraph Flowchart {
+    rankdir=TB;
+    graph [label="Wi-Fi Security Audit Tool - Workflow",
+           labelloc=t, fontsize=20, pad=0.3, nodesep=0.35, ranksep=0.45];
+    node [style="filled,rounded", fontname="Arial", fontsize=10,
+          fillcolor=lightblue, color=steelblue, shape=box];
+    edge [fontname="Arial", fontsize=9, color=gray40];
+
+    Start [shape=oval, label="Start", fillcolor=lightgreen];
+    Launch [label="Launch Application"];
+    Menu [shape=diamond, style=filled, label="Choose Option?",
+          fillcolor=lightyellow];
+    Live [label="Check Wireless Interface"];
+    Sample [label="Load Sample Network Data"];
+    Analyze [label="Analyze Network Security"];
+    Score [label="Calculate Risk Score"];
+    Save [label="Save Results to SQLite"];
+    Choice [shape=diamond, style=filled, label="Report / History Option?",
+            fillcolor=lightyellow];
+    PDF [label="Generate PDF Report"];
+    CSV [label="Generate CSV Report"];
+    History [label="Display Audit History"];
+    Finish [shape=oval, label="Finish", fillcolor=lightgreen];
+
+    Start -> Launch -> Menu;
+    Menu -> Live [label="Live Scan"];
+    Menu -> Sample [label="Sample Audit"];
+    Live -> Analyze;
+    Sample -> Analyze;
+    Analyze -> Score -> Save -> Choice;
+    Choice -> PDF [label="PDF"];
+    Choice -> CSV [label="CSV"];
+    Choice -> History [label="History"];
+    PDF -> Finish;
+    CSV -> Finish;
+    History -> Finish;
+}
